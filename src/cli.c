@@ -6,6 +6,7 @@
 #include <inttypes.h>
 #include <errno.h>
 #include <stdlib.h>
+#include <time.h>
 static int input(const char *prompt, char *out, size_t size)
 {
     printf("%s", prompt);
@@ -54,11 +55,49 @@ static int read_record(Record *r)
     }
     return 1;
 }
+static int read_range(Filter *f)
+{
+    return input("开始日期（含当天，留空不限）：", f->start, sizeof f->start) &&
+           input("结束日期（含当天，留空不限）：", f->end, sizeof f->end);
+}
+
+static int read_query_dates(Filter *f)
+{
+    char choice[16], month[16];
+    if (!input("日期筛选（1 不限日期，2 本月，3 上月，4 指定月份，5 自定义起止日期）：", choice, sizeof choice))
+        return 0;
+    if (!strcmp(choice, "1"))
+        return 1;
+    if (!strcmp(choice, "5"))
+        return read_range(f);
+    if (!strcmp(choice, "4"))
+    {
+        if (!input("月份 YYYY-MM：", month, sizeof month))
+            return 0;
+        if (filter_month(f, month, 0))
+            return 1;
+        puts("月份无效，请按 YYYY-MM 格式输入有效年月。");
+        return 0;
+    }
+    if (!strcmp(choice, "2") || !strcmp(choice, "3"))
+    {
+        time_t now = time(NULL);
+        struct tm *local = now == (time_t)-1 ? NULL : localtime(&now);
+        if (local && strftime(month, sizeof month, "%Y-%m", local) &&
+            filter_month(f, month, choice[0] == '3'))
+            return 1;
+        puts("无法确定本地月份。");
+        return 0;
+    }
+    puts("选项无效。");
+    return 0;
+}
+
 static int read_filter(Filter *f, int full)
 {
     memset(f, 0, sizeof *f);
     f->type = -1;
-    if (!input("开始日期（含当天，留空不限）：", f->start, sizeof f->start) || !input("结束日期（含当天，留空不限）：", f->end, sizeof f->end))
+    if (!(full ? read_query_dates(f) : read_range(f)))
         return 0;
     if (full)
     {

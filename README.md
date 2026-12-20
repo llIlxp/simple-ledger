@@ -23,7 +23,9 @@ Add, list, combine filters, replace records by ID, and delete with explicit `y`
 confirmation. Filters include inclusive date bounds, exact member/category/type,
 and literal note substring. Records sort by date descending, then ID descending.
 Reports include totals, category expenses descending, monthly totals and member totals.
-Reports accept date ranges. Use the first and last calendar dates for a month filter.
+In combined filters (3), choose all dates (1), this local month (2), last month (3),
+a specific month (4, YYYY-MM), or custom bounds (5). Month filters include both
+the first and last calendar days. Reports and CSV export still prompt for date bounds.
 CSV export is available from the main menu (`E`); backups are deferred.
 
 Money accepts digits with an optional decimal point and one or two fractional digits.

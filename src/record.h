@@ -23,6 +23,9 @@ typedef struct
 
 int date_valid(const char *s);//e.g.2026-12-07
 
+/* Set only the inclusive bounds for YYYY-MM or its preceding month. */
+int filter_month(Filter *f, const char *month, int previous);
+
 /* Parses a string representing a monetary amount into cents.
  * Returns 1 on success, 0 on failure. The output is stored in *out.
  * The input string can be in the format "123.45" or "123", and it must represent a positive amount.
