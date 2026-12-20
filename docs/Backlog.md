@@ -1,23 +1,89 @@
-# 账单项目 Backlog
+# Simple Ledger backlog
 
-共 17 项 · 按原 backlog 先后顺序排列
+17 items. IDs stay fixed when priorities change. Count #3 and #4 as one review.
 
-| 序号 | 功能 | 说明 |
-|---|---|---|
-| 1 | 软删除 | 删除记录时不从数据库中真正删除，只标记为已删除；列表默认不显示已删除记录，误删可恢复。 |
-| 2 | 按月份快捷查询 | 提供月份快捷选项（如本月、上月或月份下拉），一键筛出该月的收支记录，不用手动填起止日期。 |
-| 3 | 修改时回车保留原值 | 编辑记录时直接回车确认，未改动的字段保持原值，不会被清空。 |
-| 4 | 输入日期时回车默认今天 | 录入或编辑日期时直接回车，自动填入今天的日期。 |
-| 5 | CSV 导入 | 从 CSV 文件批量导入收支记录，避免逐条手工录入。 |
-| 6 | 收支记录分页显示 | 记录列表按页展示，可翻页查看，避免长列表一次加载全部数据。 |
-| 7 | 分类支出占比及字符柱状图 | 按分类统计支出占比，并用字符柱状图直观展示各分类支出的高低。 |
-| 8 | 月度收支环比分析 | 将本月与上月的收入、支出、结余进行对比，展示各项的增减变化。 |
-| 9 | 历史成员、分类快捷选择 | 录入时直接从历史用过的成员、分类中选择，不用重复输入。 |
-| 10 | 单笔最大、最小及平均支出 | 统计所选范围内单笔支出的最大值、最小值和平均值。 |
-| 11 | 快捷模板 | 把常用字段（成员、分类、备注）存成命名模板，录入时选模板自动填好，只改金额/日期。区别：历史快捷选择是单字段挑，模板是多字段打包一次填。 |
-| 12 | 关键词搜索 | 一个搜索框，在备注、成员、分类里模糊匹配，不限月份。区别：月份查询和组合筛选是按字段精确选，搜索是按内容找。 |
-| 13 | 收支日历视图 | 月历，每天格子显示当日收入/支出合计，点某天看明细。区别：列表是逐条看，日历是一眼看出哪天花得多。 |
-| 14 | 月末汇总报告 | 月末生成文本摘要：收入、支出、结余、分类前三、最大单笔、环比，可导出。区别：把分散的统计打包成一份可存档月报。 |
-| 15 | 数据备份 | 一键复制带时间戳的数据库快照，可列出并恢复。区别：CSV 导出是按条件导数据，备份是整库快照且可恢复，操作前兜底。 |
-| 16 | 操作历史 / 变更日志 | 记录每次增删改：时间、记录、改前改后值，可筛选查看。区别：软删除只保留删除状态，日志保留全部变更轨迹。 |
-| 17 | 空状态引导 | 无记录或无结果时不显示空表格，给提示和下一步入口（新增/导入/清除筛选）。纯体验项。 |
+## Current queue
+
+| IDs | Work | Status | Branch | Worktree |
+| --- | --- | --- | --- | --- |
+| #1 | Recycle bin | Awaiting human review | `llIlxp-patch-1` | `D:\simple-ledger` |
+| #3, #4 | Record input | Ready | `codex/smart-input` | `D:\simple-ledger-input` |
+| #2 | Month shortcuts | Ready | `codex/month-filter` | `D:\simple-ledger-month` |
+| #7 | Expense chart | Ready | `codex/category-chart` | `D:\simple-ledger-chart` |
+
+Ready means the worktree exists and implementation has not started.
+The three new branches start at main (`056f9ce`). They do not include #1 or this file.
+Use the task descriptions below when starting each development session.
+
+### #1 Recycle bin
+
+Require explicit confirmation and default to cancellation. Keep deleted records
+in the database and restore them by ID. Review migration of existing databases,
+rollback on failure, persistence after restart, and exclusion from normal lists,
+edits, reports and CSV exports. Check that restoration preserves all fields.
+
+### #3 and #4 Record input
+
+- #3 Show current values while editing. Enter keeps each field unchanged,
+  including the date. Provide an explicit way to clear a note.
+- #4 On creation only, Enter at the date prompt uses today's local date.
+  Keep other required fields mandatory. Leave blank filter dates unrestricted.
+- Check that editing only the amount preserves an old date and a Chinese note.
+  Reject invalid explicit dates and amounts without changing the stored record.
+
+### #2 Month shortcuts
+
+Offer this month, last month and a specific YYYY-MM in the record query.
+Convert the selection to inclusive first and last dates. Keep manual ranges
+and the existing member, type, category and note filters available.
+Test January rollover, leap February, both endpoints and adjacent dates.
+
+### #7 Expense chart
+
+Show category totals, percentages of total expenses and proportional text bars
+for the selected period. Exclude income. Keep calculations separate from CLI
+output for reuse in #14. Keep money in integer cents and avoid overflow when
+scaling. Test zero expenses, one category, unequal shares and Chinese labels.
+
+## Next available slots
+
+Start one item when capacity opens. The suggested order below is flexible.
+
+| ID | Status | Scope | Review focus |
+| --- | --- | --- | --- |
+| #17 | Ready to plan | Replace empty tables with guidance. Offer add for an empty ledger, clear filters for no matches, and import once #5 exists. | Keep query errors distinct from empty results. |
+| #10 | Ready to plan | Show minimum, maximum and mean expense for a selected range. Reuse the calculation in #14. | Define rounding to cents, empty results and overflow handling. |
+
+## Follow-up features
+
+Sequencing suggestions reduce overlapping edits. They are not hard dependencies.
+
+| ID | Status | Scope | Suggested timing |
+| --- | --- | --- | --- |
+| #6 | Idea | Page through records without loading the entire list. Preserve filters and descending date and ID order. | Before #12 |
+| #12 | Idea | Search notes, members and categories with one partial text query across all months. Keep the existing note filter. | After #6 |
+| #8 | Idea | Compare monthly income, expenses and balance with the previous month. Show changes and handle a zero baseline. | After #2 |
+| #9 | Idea | Pick a previously used member or category independently during entry. | After #3 and #4 |
+| #11 | Idea | Save named templates combining member, category and note. Prefill these fields for quick date and amount entry. | After #9 |
+| #13 | Needs design | Prototype a terminal calendar with daily income and expense totals and day selection for details. | Reuse #2 |
+| #14 | Idea | Export a monthly text summary with income, expenses, balance, top three expense categories, largest expense and monthly changes. | Reuse #7, #8 and #10 |
+
+## Design before implementation
+
+| ID | Status | Scope | Decisions to document |
+| --- | --- | --- | --- |
+| #5 | Needs design | Import income and expense records in bulk from CSV. | File format, duplicates, invalid rows and transaction rollback |
+| #15 | Needs design | Create timestamped full database snapshots, list them and restore a selected snapshot. | Consistent snapshots, verification, overwrite confirmation and recovery on failure |
+| #16 | Needs design | Browse and filter a history of additions, edits, deletions and restores with timestamps, IDs and before/after values. | Schema migration, retention and atomic writes with each change |
+
+## Review workflow
+
+- Only the project management session updates this file. Keep at most three
+  implementations active and pause new starts at five pending human reviews.
+- Follow AGENTS.md in each worktree. Build, test with temporary databases,
+  self-review and commit locally. Leave the branch available for review.
+- Hand off the commit, changed files, key decisions, test results, remaining
+  risks and a short manual walkthrough. Do not push or merge without approval.
+- Before human review, check integration against current main. Pay particular
+  attention to shared CLI changes in #2 and #3/#4 and deleted records once
+  #1 lands. Human approval is the final review step. Mark done after merge.
