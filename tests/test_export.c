@@ -53,6 +53,12 @@ int main(void)
 
     expect_file(csv, HEADER DECEMBER_ROWS);
 
+#ifdef _WIN32
+    /* Verify the actual Windows filename independently of the ANSI code page. */
+    assert(export_csv(&db, &f, "build/test_账本.csv", err, sizeof err));
+    assert(_wremove(L"build/test_账本.csv") == 0);
+#endif
+
     /* Overwrite must succeed and keep only the matching rows. */
     memset(&f, 0, sizeof f);
     f.type = -1;

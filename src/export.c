@@ -71,7 +71,20 @@ int export_csv(Database *db, const Filter *filter, const char *path, char *error
             snprintf(error, error_size, "导出失败：文件名过长");
         return 0;
     }
+#ifdef _WIN32
+    /* Convert paths only. CSV data stays UTF-8. */
+    wchar_t wide_path[MAX_PATH], wide_tmp[MAX_PATH];
+    if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wide_path, MAX_PATH) ||
+        !MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, tmp, -1, wide_tmp, MAX_PATH))
+    {
+        if (error && error_size)
+            snprintf(error, error_size, "导出失败：文件路径不是有效的 UTF-8");
+        return 0;
+    }
+    fp = _wfopen(wide_tmp, L"wbx");
+#else
     fp = fopen(tmp, "wbx");
+#endif
     if (!fp)
     {
         if (error && error_size)
@@ -99,7 +112,6 @@ int export_csv(Database *db, const Filter *filter, const char *path, char *error
         ok = 0;
     if (!ok)
     {
-        remove(tmp); /* Never leave a partial file that looks complete. */
         if (error && error_size)
         {
             /* Snapshot db->error first: the caller may pass db->error itself as
@@ -110,20 +122,27 @@ int export_csv(Database *db, const Filter *filter, const char *path, char *error
             else
                 snprintf(error, error_size, "导出失败：%s", detail);
         }
-        return 0;
+        goto cleanup;
     }
 #ifdef _WIN32
     /* Replace atomically: the old destination stays intact until the new one
      * is ready, and MOVEFILE_WRITE_THROUGH flushes before returning. */
-    if (!MoveFileExA(tmp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+    if (!MoveFileExW(wide_tmp, wide_path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
 #else
     if (rename(tmp, path) != 0)
 #endif
     {
-        remove(tmp);
         if (error && error_size)
             snprintf(error, error_size, "导出失败：无法写入目标文件 %s", path);
-        return 0;
+        goto cleanup;
     }
     return 1;
+
+cleanup:
+#ifdef _WIN32
+    _wremove(wide_tmp);
+#else
+    remove(tmp);
+#endif
+    return 0;
 }
