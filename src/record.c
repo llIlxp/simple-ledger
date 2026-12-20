@@ -2,20 +2,59 @@
 #include <stdio.h>
 #include <string.h>
 #include <inttypes.h>
+static int month_days(int y, int m)
+{
+    static const int days[] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    return days[m] + (m == 2 && y % 4 == 0 && (y % 100 != 0 || y % 400 == 0));
+}
+
+/* Callers check the full input length before parsing the YYYY-MM prefix. */
+static int parse_month_prefix(const char *s, int *year, int *month)
+{
+    if (s[4] != '-')
+        return 0;
+    for (int i = 0; i < 7; i++)
+        if (i != 4 && (s[i] < '0' || s[i] > '9'))
+            return 0;
+    *year = 0;
+    for (int i = 0; i < 4; i++)
+        *year = *year * 10 + s[i] - '0';
+    *month = (s[5] - '0') * 10 + s[6] - '0';
+    return *year > 0 && *month >= 1 && *month <= 12;
+}
+
+int filter_month(Filter *f, const char *month, int previous)
+{
+    int y, m;
+    if (strlen(month) != 7 || !parse_month_prefix(month, &y, &m))
+        return 0;
+    if (previous)
+    {
+        m--;
+        if (!m)
+        {
+            m = 12;
+            y--;
+        }
+    }
+    if (y < 1 || y > 9999 || m < 1 || m > 12)
+        return 0;
+    int last = month_days(y, m);
+    if (last < 28 || last > 31)
+        return 0;
+    snprintf(f->start, sizeof f->start, "%04d-%02d-01", y, m);
+    snprintf(f->end, sizeof f->end, "%04d-%02d-%02d", y, m, last);
+    return 1;
+}
+
 int date_valid(const char *s)
 {
-    int y = 0, m = 0, d = 0;
-    static const int days[] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-    if (strlen(s) != 10 || s[4] != '-' || s[7] != '-')
+    int y, m;
+    if (strlen(s) != 10 || !parse_month_prefix(s, &y, &m) || s[7] != '-' ||
+        s[8] < '0' || s[8] > '9' || s[9] < '0' || s[9] > '9')
         return 0;
-    for (int i = 0; i < 10; i++)
-        if (i != 4 && i != 7 && (s[i] < '0' || s[i] > '9'))
-            return 0;
-    for (int i = 0; i < 4; i++)
-        y = y * 10 + s[i] - '0';
-    m = (s[5] - '0') * 10 + s[6] - '0';
-    d = (s[8] - '0') * 10 + s[9] - '0';
-    return y > 0 && m >= 1 && m <= 12 && d >= 1 && d <= days[m] + (m == 2 && y % 4 == 0 && (y % 100 != 0 || y % 400 == 0));
+    int d = (s[8] - '0') * 10 + s[9] - '0';
+    return d >= 1 && d <= month_days(y, m);
 }
 int money_parse(const char *s, int64_t *out)
 {
