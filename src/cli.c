@@ -1,4 +1,5 @@
 #include "cli.h"
+#include "export.h"
 #include "report.h"
 #include <stdio.h>
 #include <string.h>
@@ -101,11 +102,34 @@ void cli_run(Database *db)
     char choice[16];
     while (!feof(stdin))
     {
-        puts("\n1 记一笔  2 查看全部  3 组合筛选  4 修改  5 删除\n6 总收支  7 分类支出  8 每月收支  9 成员收支  0 退出");
+        puts("\n1 记一笔  2 查看全部  3 组合筛选  4 修改  5 删除\n6 总收支  7 分类支出  8 每月收支  9 成员收支  E 导出CSV  0 退出");
         if (!input("请选择：", choice, sizeof choice))
             continue;
         if (!strcmp(choice, "0"))
             break;
+        if (!strcmp(choice, "E") || !strcmp(choice, "e"))
+        {
+            char path[260], answer[16], err[256];
+            Filter ef = {0};
+            ef.type = -1;
+            if (!input("导出文件名（默认 data/records.csv）：", path, sizeof path))
+                continue;
+            if (!path[0])
+                strcpy(path, "data/records.csv");
+            if (!read_filter(&ef, 0))
+                continue;
+            printf("将导出到 %s，覆盖同名文件。确认？输入 y 继续：", path);
+            if (!input("", answer, sizeof answer) || strcmp(answer, "y"))
+            {
+                puts("已取消。");
+                continue;
+            }
+            if (export_csv(db, &ef, path, err, sizeof err))
+                puts("已导出。");
+            else
+                puts(err);
+            continue;
+        }
         if (strlen(choice) != 1 || choice[0] < '1' || choice[0] > '9')
         {
             puts("选项无效。");

@@ -24,7 +24,7 @@ confirmation. Filters include inclusive date bounds, exact member/category/type,
 and literal note substring. Records sort by date descending, then ID descending.
 Reports include totals, category expenses descending, monthly totals and member totals.
 Reports accept date ranges. Use the first and last calendar dates for a month filter.
-CSV and backups are deferred. Empty export module placeholders are not built.
+CSV export is available from the main menu (`E`); backups are deferred.
 
 Money accepts digits with an optional decimal point and one or two fractional digits.
 No rounding, signs, exponent notation or zero amounts are accepted. Dates use years
@@ -32,6 +32,19 @@ No rounding, signs, exponent notation or zero amounts are accepted. Dates use ye
 Oversized lines cancel the operation and are drained before the next prompt.
 EOF cancels unfinished input and exits. Editing replaces all fields; deletion defaults
 to cancellation. Input must be UTF-8; use a UTF-8 capable Windows terminal/font.
+
+## CSV export
+
+Choose `E` in the main menu, enter a destination (default `data/records.csv`),
+optionally restrict the date range, then type `y` to confirm overwrite. The file
+is UTF-8 with a BOM so Excel opens Chinese text correctly. Columns:
+`id,date,member,type,category,amount,note`, where `type` is 0 for expense and 1
+for income and `amount` is in yuan with two decimals. Fields containing a comma,
+double quote, CR or LF are quoted and internal quotes are doubled (RFC 4180).
+Export writes to a temporary file with the suffix `.tmp` and replaces the
+destination only after a successful write and close. If the temporary file
+already exists, export stops without changing either file. Choose another
+destination name to try again.
 
 ## Reading the code
 
@@ -47,7 +60,8 @@ relative to the working directory. Run from the repository root consistently.
 ## Verification and limits
 
 Tests cover leap days, money bounds, CRUD, reopen persistence, combined filters,
-Chinese text, SQL-like member text, rollback after a failing trigger and 10,000 rows.
+Chinese text, SQL-like member text, rollback after a failing trigger, 10,000 rows
+and CSV quoting/bounds/overwrite.
 Manual checks: add income 100.50 and expense 20.25, restart and list, then verify
 balance 80.25. Try editing an ID, cancelling deletion, confirming deletion, invalid
 dates, overly long names and inclusive date filters.
@@ -55,5 +69,6 @@ dates, overly long names and inclusive date filters.
 Reports are computed in memory; grouping uses linear lookup and is intended for a
 small household, not many thousands of unique members/categories. Aggregate overflow
 returns an error. Direct external database edits are unsupported. No concurrent
-editing workflow, CSV export, backup, authentication or synchronization is included.
+editing workflow, backup, authentication or synchronization is included.
+CSV export correctness is covered by `tests/test_export.c`.
 Generated binaries, build directories and databases are ignored by Git.
