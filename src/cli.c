@@ -6,6 +6,7 @@
 #include <inttypes.h>
 #include <errno.h>
 #include <stdlib.h>
+#include <time.h>
 static int input(const char *prompt, char *out, size_t size)
 {
     printf("%s", prompt);
@@ -40,13 +41,75 @@ static int show(const Record *r, void *unused)
     printf("编号 %" PRId64 " | %s | %s | %s | %s | %s | %s\n", r->id, r->date, r->member, r->type ? "收入" : "支出", r->category, amount, r->note);
     return 1;
 }
-static int read_record(Record *r)
+static int read_note(Record *r, const Record *current)
 {
-    char type[8], amount[64];
-    if (!input("日期 YYYY-MM-DD：", r->date, sizeof r->date) || !input("成员姓名：", r->member, sizeof r->member) || !input("类型（0 支出，1 收入）：", type, sizeof type) || !input("分类：", r->category, sizeof r->category) || !input("金额（最多两位小数）：", amount, sizeof amount) || !input("备注（可空）：", r->note, sizeof r->note))
+    if (!current)
+        return input("备注（可空）：", r->note, sizeof r->note);
+
+    char action[8];
+    printf("备注［%s］", current->note);
+    if (!input("（回车保留，1 改写，2 清空）：", action, sizeof action))
         return 0;
-    r->type = !strcmp(type, "0") ? 0 : !strcmp(type, "1") ? 1
-                                                          : -1;
+    if (!action[0])
+        return 1;
+    if (!strcmp(action, "2"))
+    {
+        r->note[0] = 0;
+        return 1;
+    }
+    if (strcmp(action, "1"))
+    {
+        puts("备注操作无效，本次操作取消。");
+        return 0;
+    }
+    if (!input("新备注（回车保留原值）：", r->note, sizeof r->note))
+        return 0;
+    if (!r->note[0])
+        strcpy(r->note, current->note);
+    return 1;
+}
+
+static int read_field(const char *label, char *out, size_t size, const char *fallback)
+{
+    printf("%s", label);
+    if (fallback)
+        printf("［%s］", fallback);
+    if (!input("：", out, size))
+        return 0;
+    if (!out[0] && fallback)
+        snprintf(out, size, "%s", fallback);
+    return 1;
+}
+
+static int read_record(Record *r, const Record *current)
+{
+    char type[8], amount[64], old_type[8], old_amount[64], today[11];
+    if (current)
+    {
+        *r = *current;
+        snprintf(old_type, sizeof old_type, "%d", current->type);
+        money_format(current->cents, old_amount, sizeof old_amount);
+        puts("直接回车保留各字段原值。");
+    }
+    else
+    {
+        time_t now = time(NULL);
+        struct tm *local = now == (time_t)-1 ? NULL : localtime(&now);
+        if (!local || !strftime(today, sizeof today, "%Y-%m-%d", local))
+        {
+            puts("无法获取本地日期，本次操作取消。");
+            return 0;
+        }
+    }
+    if (!read_field(current ? "日期 YYYY-MM-DD" : "日期 YYYY-MM-DD（回车使用今天）",
+                    r->date, sizeof r->date, current ? current->date : today) ||
+        !read_field("成员姓名", r->member, sizeof r->member, current ? current->member : NULL) ||
+        !read_field("类型（0 支出，1 收入）", type, sizeof type, current ? old_type : NULL) ||
+        !read_field("分类", r->category, sizeof r->category, current ? current->category : NULL) ||
+        !read_field("金额（最多两位小数）", amount, sizeof amount, current ? old_amount : NULL) ||
+        !read_note(r, current))
+        return 0;
+    r->type = !strcmp(type, "0") ? 0 : !strcmp(type, "1") ? 1 : -1;
     if (!money_parse(amount, &r->cents) || !record_valid(r))
     {
         puts("记录无效，请检查日期、必填字段、类型和金额。");
@@ -151,7 +214,7 @@ void cli_run(Database *db)
         Record r = {0};
         if (action == 1)
         {
-            if (!read_record(&r))
+            if (!read_record(&r, NULL))
                 continue;
             ok = db_save(db, &r, 0);
             if (ok)
@@ -177,10 +240,10 @@ void cli_run(Database *db)
             show(&r, NULL);
             if (action == 4)
             {
-                puts("请重新输入全部字段：");
-                if (!read_record(&r))
+                Record edited;
+                if (!read_record(&edited, &r))
                     continue;
-                ok = db_save(db, &r, 1);
+                ok = db_save(db, &edited, 1);
                 if (ok)
                     puts("已修改。");
             }

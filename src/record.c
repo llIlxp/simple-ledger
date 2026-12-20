@@ -33,7 +33,7 @@ int money_parse(const char *s, int64_t *out)
             return 0;
         if (n > (INT64_MAX - (*s - '0')) / 10)
             return 0;
-        n = n * 10 + *s - '0';
+        n = n * 10 + (*s - '0');
         digits++;
         if (fractional >= 0)
             fractional++;
