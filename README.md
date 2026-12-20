@@ -33,6 +33,17 @@ Oversized lines cancel the operation and are drained before the next prompt.
 EOF cancels unfinished input and exits. Editing replaces all fields; deletion defaults
 to cancellation. Input must be UTF-8; use a UTF-8 capable Windows terminal/font.
 
+## Category expenses
+
+Choose 7 and leave either inclusive date bound blank for an open range.
+Expenses sort by descending cents, then ascending UTF-8 category bytes.
+Shares round half up to one decimal place independently, so their sum can
+differ from 100%. Positive shares rounding to zero display as <0.1%.
+Each # represents five percentage points, rounded half up from the original
+ratio (shares below 2.5% have an empty bar). Names follow the fixed columns
+so long labels can wrap without shifting the numbers. An overflowing total
+cancels the entire report.
+
 ## CSV export
 
 Choose `E` in the main menu, enter a destination (default `data/records.csv`),
