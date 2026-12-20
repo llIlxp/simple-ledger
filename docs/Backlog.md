@@ -7,13 +7,13 @@
 | IDs | Work | Status | Branch | Worktree |
 | --- | --- | --- | --- | --- |
 | #1 | Recycle bin | Awaiting human review | `llIlxp-patch-1` | `D:\Projects\SimpleLedger\main` |
-| #3, #4 | Record input | Ready | `codex/smart-input` | `D:\Projects\SimpleLedger\worktrees\smart-input` |
-| #2 | Month shortcuts | Ready | `codex/month-filter` | `D:\Projects\SimpleLedger\worktrees\month-filter` |
-| #7 | Expense chart | Ready | `codex/category-chart` | `D:\Projects\SimpleLedger\worktrees\category-chart` |
+| #3, #4 | Record input | Awaiting human review | `codex/smart-input` | `D:\Projects\SimpleLedger\worktrees\smart-input` |
+| #2 | Month shortcuts | Awaiting human review | `codex/month-filter` | `D:\Projects\SimpleLedger\worktrees\month-filter` |
+| #7 | Expense chart | Awaiting human review | `codex/category-chart` | `D:\Projects\SimpleLedger\worktrees\category-chart` |
 
-Ready means the worktree exists and implementation has not started.
+Review commits: #3/#4 `a6da0d7`, #2 `a16b75f`, #7 `be6b8fa`.
 The three new branches start at main (`056f9ce`). They do not include #1 or this file.
-Use the task descriptions below when starting each development session.
+Each developer reported passing tests and a warning-free build. For #7, verify the Makefile build and terminal font compatibility during review.
 
 ### #1 Recycle bin
 
