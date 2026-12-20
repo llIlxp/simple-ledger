@@ -61,9 +61,12 @@ int db_get(Database *db, int64_t id, Record *r);
  */
 int db_save(Database *db, const Record *r, int update);
 
-/* Delete one row by ID in a transaction; a missing ID is a failure.
+/* Soft-delete one row by ID in a transaction; a missing ID is a failure.
  * This function does not prompt: the caller must obtain confirmation first.
  * e.g. After explicit confirmation: int ok = db_delete(&db, 42);
  */
 int db_delete(Database *db, int64_t id);
+/* Only these operations access records in the recycle bin. */
+int db_list_deleted(Database *db, RecordVisitor visitor, void *context);
+int db_restore(Database *db, int64_t id);
 #endif

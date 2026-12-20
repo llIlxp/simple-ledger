@@ -24,7 +24,13 @@ confirmation. Filters include inclusive date bounds, exact member/category/type,
 and literal note substring. Records sort by date descending, then ID descending.
 Reports include totals, category expenses descending, monthly totals and member totals.
 Reports accept date ranges. Use the first and last calendar dates for a month filter.
-CSV export is available from the main menu (`E`); backups are deferred.
+CSV export is available from the main menu (`E`).
+
+Choose `5` and confirm with `y` to move a record to the recycle bin.
+Choose `R` to view deleted records, then enter an ID to restore it or press
+Enter to return. Deleted records are excluded from normal queries, edits,
+reports, and CSV exports. Existing databases upgrade on first open. Records
+permanently deleted with older versions cannot be recovered.
 
 Money accepts digits with an optional decimal point and one or two fractional digits.
 No rounding, signs, exponent notation or zero amounts are accepted. Dates use years

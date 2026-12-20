@@ -32,10 +32,11 @@ static int input(const char *prompt, char *out, size_t size)
         out[len - 1] = 0;
     return 1;
 }
-static int show(const Record *r, void *unused)
+static int show(const Record *r, void *seen)
 {
     char amount[64];
-    (void)unused;
+    if (seen)
+        *(int *)seen = 1;
     money_format(r->cents, amount, sizeof amount);
     printf("编号 %" PRId64 " | %s | %s | %s | %s | %s | %s\n", r->id, r->date, r->member, r->type ? "收入" : "支出", r->category, amount, r->note);
     return 1;
@@ -76,10 +77,12 @@ static int read_filter(Filter *f, int full)
     }
     return 1;
 }
-static int read_id(int64_t *id)
+static int read_id(int64_t *id, int restoring)
 {
     char text[32], *end;
-    if (!input("记录编号：", text, sizeof text))
+    if (!input(restoring ? "输入要恢复的记录编号（回车返回）：" : "记录编号：", text, sizeof text))
+        return 0;
+    if (restoring && !text[0])
         return 0;
     for (size_t i = 0; text[i]; i++)
         if (text[i] < '0' || text[i] > '9')
@@ -102,11 +105,23 @@ void cli_run(Database *db)
     char choice[16];
     while (!feof(stdin))
     {
-        puts("\n1 记一笔  2 查看全部  3 组合筛选  4 修改  5 删除\n6 总收支  7 分类支出  8 每月收支  9 成员收支  E 导出CSV  0 退出");
+        puts("\n1 记一笔  2 查看全部  3 组合筛选  4 修改  5 删除  R 回收站\n6 总收支  7 分类支出  8 每月收支  9 成员收支  E 导出CSV  0 退出");
         if (!input("请选择：", choice, sizeof choice))
             continue;
         if (!strcmp(choice, "0"))
             break;
+        if (!strcmp(choice, "R") || !strcmp(choice, "r"))
+        {
+            int seen = 0;
+            int64_t id;
+            if (!db_list_deleted(db, show, &seen))
+                puts(db->error);
+            else if (!seen)
+                puts("回收站为空。");
+            else if (read_id(&id, 1))
+                puts(db_restore(db, id) ? "已恢复。" : db->error);
+            continue;
+        }
         if (!strcmp(choice, "E") || !strcmp(choice, "e"))
         {
             char path[260], answer[16], err[256];
@@ -167,7 +182,7 @@ void cli_run(Database *db)
         }
         else if (action == 4 || action == 5)
         {
-            if (!read_id(&r.id))
+            if (!read_id(&r.id, 0))
                 continue;
             if (!db_get(db, r.id, &r))
             {
@@ -187,14 +202,14 @@ void cli_run(Database *db)
             else
             {
                 char answer[16];
-                if (!input("确认删除？输入 y 确认，其他输入取消：", answer, sizeof answer) || strcmp(answer, "y"))
+                if (!input("确认移入回收站？输入 y 确认，其他输入取消：", answer, sizeof answer) || strcmp(answer, "y"))
                 {
                     puts("已取消。");
                     continue;
                 }
                 ok = db_delete(db, r.id);
                 if (ok)
-                    puts("已删除。");
+                    puts("已移入回收站。");
             }
         }
         else

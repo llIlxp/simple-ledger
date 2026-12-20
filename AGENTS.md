@@ -20,7 +20,8 @@ below.
 - Report monthly income, expenses, and balance; income and expenses by member;
   and expenses by category.
 - CSV export is deferred beyond the first release.
-- Database backups are deferred beyond the first release.
+- Move confirmed deletions to a recycle bin and allow restoration by ID.
+  Exclude deleted records from normal queries, edits, reports, and CSV exports.
 - Persist data in `data/ledger.db`.
 
 ## Out of Scope
@@ -56,7 +57,8 @@ CREATE TABLE records (
     record_type  INTEGER NOT NULL CHECK(record_type IN (0, 1)),
     category     TEXT    NOT NULL,
     amount_cents INTEGER NOT NULL CHECK(amount_cents > 0),
-    note         TEXT
+    note         TEXT,
+    is_deleted   INTEGER NOT NULL DEFAULT 0 CHECK(is_deleted IN (0, 1))
 );
 ```
 
@@ -70,7 +72,7 @@ CREATE TABLE records (
 
 Target modules under `src/`:
 
-- `database`: SQLite lifecycle, schema, CRUD, filters, transactions, backups.
+- `database`: SQLite lifecycle, schema, CRUD, filters, transactions, soft deletion and restoration.
 - `record`: record model, money conversion, shared validation.
 - `report`: monthly, member, and category aggregation.
 - `export`: CSV generation and file output.
