@@ -19,7 +19,7 @@ for SQLite. All application files use `-std=c11 -Wall -Wextra -Wpedantic`.
 
 ## First release
 
-Add, list, combine filters, replace records by ID, and delete with explicit `y`
+Add, list, combine filters, edit records by ID, and delete with explicit `y`
 confirmation. Filters include inclusive date bounds, exact member/category/type,
 and literal note substring. Records sort by date descending, then ID descending.
 Reports include totals, category expenses descending, monthly totals and member totals.
@@ -30,8 +30,13 @@ Money accepts digits with an optional decimal point and one or two fractional di
 No rounding, signs, exponent notation or zero amounts are accepted. Dates use years
 0001 through 9999. Names and categories allow 128 UTF-8 bytes; notes allow 1024 bytes.
 Oversized lines cancel the operation and are drained before the next prompt.
-EOF cancels unfinished input and exits. Editing replaces all fields; deletion defaults
+EOF cancels unfinished input and exits. Deletion defaults
 to cancellation. Input must be UTF-8; use a UTF-8 capable Windows terminal/font.
+
+When adding a record, press Enter at the date prompt to use the displayed local
+date. When editing, Enter keeps the displayed value for each field. At the note
+prompt, choose 1 to enter replacement text (blank keeps the old note) or 2 to
+clear it. Replacement text is always literal, including "2".
 
 ## CSV export
 
@@ -65,6 +70,7 @@ relative to the working directory. Run from the repository root consistently.
 Tests cover leap days, money bounds, CRUD, reopen persistence, combined filters,
 Chinese text, SQL-like member text, rollback after a failing trigger, 10,000 rows
 and CSV quoting/bounds/overwrite.
+After building, run `python tests/test_cli.py` with Python 3 to exercise the CLI in a temporary directory.
 Manual checks: add income 100.50 and expense 20.25, restart and list, then verify
 balance 80.25. Try editing an ID, cancelling deletion, confirming deletion, invalid
 dates, overly long names and inclusive date filters.
