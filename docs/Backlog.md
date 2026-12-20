@@ -6,10 +6,10 @@
 
 | IDs | Work | Status | Branch | Worktree |
 | --- | --- | --- | --- | --- |
-| #1 | Recycle bin | Awaiting human review | `llIlxp-patch-1` | `D:\simple-ledger` |
-| #3, #4 | Record input | Ready | `codex/smart-input` | `D:\simple-ledger-input` |
-| #2 | Month shortcuts | Ready | `codex/month-filter` | `D:\simple-ledger-month` |
-| #7 | Expense chart | Ready | `codex/category-chart` | `D:\simple-ledger-chart` |
+| #1 | Recycle bin | Awaiting human review | `llIlxp-patch-1` | `D:\Projects\SimpleLedger\main` |
+| #3, #4 | Record input | Ready | `codex/smart-input` | `D:\Projects\SimpleLedger\worktrees\smart-input` |
+| #2 | Month shortcuts | Ready | `codex/month-filter` | `D:\Projects\SimpleLedger\worktrees\month-filter` |
+| #7 | Expense chart | Ready | `codex/category-chart` | `D:\Projects\SimpleLedger\worktrees\category-chart` |
 
 Ready means the worktree exists and implementation has not started.
 The three new branches start at main (`056f9ce`). They do not include #1 or this file.
