@@ -20,3 +20,5 @@ test: build/sqlite3.o
 	./build/test_database.exe
 	$(CC) $(CFLAGS) tests/test_export.c src/export.c src/database.c src/record.c build/sqlite3.o -o build/test_export.exe
 	./build/test_export.exe
+	$(CC) $(CFLAGS) tests/test_report.c src/report.c src/database.c src/record.c build/sqlite3.o -o build/test_report.exe
+	./build/test_report.exe

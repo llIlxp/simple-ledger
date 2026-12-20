@@ -17,3 +17,7 @@ if ($LASTEXITCODE) { throw 'Database tests failed' }
 if ($LASTEXITCODE) { throw 'Export test compilation failed' }
 & ./build/test_export.exe
 if ($LASTEXITCODE) { throw 'Export tests failed' }
+& gcc @flags tests/test_report.c src/report.c src/database.c src/record.c build/sqlite3.o -o build/test_report.exe
+if ($LASTEXITCODE) { throw 'Report test compilation failed' }
+& ./build/test_report.exe
+if ($LASTEXITCODE) { throw 'Report tests failed' }
