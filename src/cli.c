@@ -112,10 +112,20 @@ void cli_run(Database *db)
             char path[260], answer[16], err[256];
             Filter ef = {0};
             ef.type = -1;
-            if (!input("导出文件名（默认 data/records.csv）：", path, sizeof path))
+            if (!input("导出文件名（自动补全 .csv，默认 data/records.csv）：", path, sizeof path))
                 continue;
             if (!path[0])
                 strcpy(path, "data/records.csv");
+            size_t len = strlen(path);
+            int append_csv = len < 4 || _stricmp(path + len - 4, ".csv") != 0;
+            /* Reserve space for the temporary suffix and the terminating NUL. */
+            if (len + (append_csv ? 4 : 0) + sizeof ".tmp" > sizeof path)
+            {
+                puts("导出失败：文件名过长");
+                continue;
+            }
+            if (append_csv)
+                strcpy(path + len, ".csv");
             if (!read_filter(&ef, 0))
                 continue;
             printf("将导出到 %s，覆盖同名文件。确认？输入 y 继续：", path);

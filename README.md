@@ -36,7 +36,10 @@ to cancellation. Input must be UTF-8; use a UTF-8 capable Windows terminal/font.
 ## CSV export
 
 Choose `E` in the main menu, enter a destination (default `data/records.csv`),
-optionally restrict the date range, then type `y` to confirm overwrite. The file
+optionally restrict the date range, then type `y` to confirm overwrite.
+The CLI appends `.csv` before confirmation unless the name already ends in
+`.csv` (case-insensitive). For example, `report.txt` becomes `report.txt.csv`
+and `report.CSV` stays unchanged. The file
 is UTF-8 with a BOM so Excel opens Chinese text correctly. Columns:
 `id,date,member,type,category,amount,note`, where `type` is 0 for expense and 1
 for income and `amount` is in yuan with two decimals. Fields containing a comma,
