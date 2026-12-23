@@ -30,6 +30,9 @@ static int input(const char *prompt, char *out, size_t size)
     size_t len = strlen(out);
     if (len && out[len - 1] == '\r')
         out[len - 1] = 0;
+    /* Every prompt gets the same cleanup: padded dates/amounts/choices stay
+     * valid and filters match stored data. Internal spaces are kept. */
+    trim_spaces(out, size);
     return 1;
 }
 static int show(const Record *r, void *seen)

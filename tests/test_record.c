@@ -14,6 +14,9 @@ int main(void) {
  }
  memset(r.member, 'a', sizeof r.member); assert(!record_valid(&r));
  r.member[sizeof r.member - 1] = 0; assert(record_valid(&r));
+ strcpy(r.member, "  a b  "); trim_spaces(r.member, sizeof r.member); assert(!strcmp(r.member, "a b"));
+ strcpy(r.member, "　x　"); trim_spaces(r.member, sizeof r.member); assert(!strcmp(r.member, "　x　"));
+ strcpy(r.member, "   "); trim_spaces(r.member, sizeof r.member); assert(!r.member[0]);
  int64_t n; char s[64];
  assert(date_valid("2000-02-29")); assert(!date_valid("1900-02-29")); assert(!date_valid("2026-04-31")); assert(!date_valid("0000-01-01"));
  assert(money_parse("92233720368547758.07",&n)&&n==INT64_MAX);

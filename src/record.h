@@ -29,6 +29,9 @@ int date_valid(const char *s);//e.g.2026-12-07
  */
 int money_parse(const char *s, int64_t *out);
 void money_format(int64_t cents, char *out, size_t size);
+
+/* Trims leading/trailing ASCII spaces in place; input() applies it to every CLI line. */
+void trim_spaces(char *name, size_t capacity);
 int record_valid(const Record *r);
 int filter_valid(const Filter *f);
 #endif

@@ -59,6 +59,28 @@ void money_format(int64_t cents, char *out, size_t size)
     snprintf(out, size, "%s%" PRIu64 ".%02" PRIu64, cents < 0 ? "-" : "", n / 100, n % 100);
 }
 
+/* Trim leading/trailing ASCII spaces in place. Only ASCII 0x20 is trimmed;
+ * Unicode spaces (U+00A0, U+3000, ...) are treated as text, as in member_valid. */
+void trim_spaces(char *name, size_t capacity)
+{
+    size_t len = 0;
+    while (len < capacity && name[len])
+        len++;
+
+    if (len == capacity)
+        return;
+
+    while (len > 0 && name[len - 1] == ' ')
+        name[--len] = '\0';
+
+    size_t start = 0;
+    while (name[start] == ' ')
+        start++;
+
+    if (start > 0)
+        memmove(name, name + start, len - start + 1);
+}
+
 /* Decode bounded UTF-8 independently of the Windows locale. Preserve spaces. */
 static int member_valid(const char *name, size_t capacity)
 {
