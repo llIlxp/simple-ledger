@@ -1,5 +1,7 @@
 # Simple Ledger
 
+https://github.com/llIlxp/simple-ledger
+
 A local Windows C11 ledger with Chinese UTF-8 menus and SQLite persistence.
 
 ## Build and run
