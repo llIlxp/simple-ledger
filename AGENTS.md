@@ -19,7 +19,6 @@ below.
 - Delete records only after confirmation.
 - Report monthly income, expenses, and balance; income and expenses by member;
   and expenses by category.
-- CSV export is deferred beyond the first release.
 - Database backups are deferred beyond the first release.
 - Persist data in `data/ledger.db`.
 
